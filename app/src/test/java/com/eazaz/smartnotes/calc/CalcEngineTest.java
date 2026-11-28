@@ -67,9 +67,12 @@ public class CalcEngineTest {
     @Test public void exclusion() {
         String t = "Egg 10\nbeef 10\nchicken 10\ntotal =";
         Output o = CalcEngine.process(t, 0, false, Mode.AUTO, Config.defaults(), NONE);
-        assertEquals(3, o.highlights.size());
+        java.util.List<CalcEngine.Highlight> sources = new java.util.ArrayList<>();
+        for (CalcEngine.Highlight h : o.highlights) if (!h.formula) sources.add(h);
+        assertEquals(3, sources.size());
+        assertEquals(6, o.highlights.size()); // plus the coloured copies inside the total line
         Set<String> ex = new HashSet<>();
-        ex.add(o.highlights.get(1).key);
+        ex.add(sources.get(1).key);
         assertEquals("Egg 10\nbeef 10\nchicken 10\ntotal = 10 + 10 = 20",
                 CalcEngine.process(o.text, 0, false, Mode.AUTO, Config.defaults(), ex).text);
     }

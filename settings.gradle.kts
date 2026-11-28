@@ -12,5 +12,5 @@ dependencyResolutionManagement {
         mavenCentral()
     }
 }
-rootProject.name = "SmartNotes"
+rootProject.name = "EZSmartNotes"
 include(":app")

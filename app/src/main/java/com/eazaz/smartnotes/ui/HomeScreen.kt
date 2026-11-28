@@ -4,7 +4,10 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatDelegate
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -14,6 +17,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -24,6 +28,7 @@ import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridItemSpan
 import androidx.compose.foundation.lazy.staggeredgrid.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -31,24 +36,29 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.outlined.Archive
 import androidx.compose.material.icons.outlined.Backup
 import androidx.compose.material.icons.outlined.Calculate
 import androidx.compose.material.icons.outlined.CheckBox
+import androidx.compose.material.icons.outlined.Draw
+import androidx.compose.material.icons.outlined.Image
+import androidx.compose.material.icons.outlined.PhotoCamera
+import androidx.compose.material.icons.outlined.PhotoLibrary
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.DeleteForever
 import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.HelpOutline
 import androidx.compose.material.icons.outlined.Label
 import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material.icons.outlined.Lightbulb
-import androidx.compose.material.icons.outlined.RestoreFromTrash
+import androidx.compose.material.icons.outlined.Menu
 import androidx.compose.material.icons.outlined.Restore
+import androidx.compose.material.icons.outlined.RestoreFromTrash
+import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.BottomAppBar
 import androidx.compose.material3.DrawerValue
-import androidx.compose.material3.FloatingActionButton
-import androidx.compose.material3.FloatingActionButtonDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -56,9 +66,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalDrawerSheet
 import androidx.compose.material3.ModalNavigationDrawer
 import androidx.compose.material3.NavigationDrawerItem
+import androidx.compose.material3.NavigationDrawerItemDefaults
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
@@ -79,13 +89,16 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.core.os.LocaleListCompat
 import com.eazaz.smartnotes.NotesViewModel
 import com.eazaz.smartnotes.R
 import com.eazaz.smartnotes.data.AppData
 import com.eazaz.smartnotes.data.Note
+import com.eazaz.smartnotes.ui.theme.Ez
 import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -102,9 +115,15 @@ fun HomeScreen(
     vm: NotesViewModel,
     snackbar: SnackbarHostState,
     onOpen: (Long) -> Unit,
-    onCreate: (checklist: Boolean, label: String?) -> Unit,
+    /** kind: "text", "list", "camera", "gallery" or "draw" */
+    onCreate: (kind: String, label: String?) -> Unit,
     onOpenSettings: () -> Unit,
+    onOpenHelp: () -> Unit,
+    pdfStore: com.eazaz.smartnotes.data.PdfStore,
+    onOpenPdf: (uri: android.net.Uri, name: String, folder: String) -> Unit,
 ) {
+    var tab by rememberSaveable { mutableStateOf("notes") }
+    val ez = Ez.colors
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val drawerState = rememberDrawerState(DrawerValue.Closed)
@@ -115,21 +134,23 @@ fun HomeScreen(
     var showLanguage by remember { mutableStateOf(false) }
     var showEmptyTrash by remember { mutableStateOf(false) }
     var trashDialogNote by remember { mutableStateOf<Note?>(null) }
+    var showImageMenu by remember { mutableStateOf(false) }
 
     val currentLabel = if (filter.startsWith(F_LABEL)) filter.removePrefix(F_LABEL) else null
     LaunchedEffect(currentLabel, data.labels) {
         if (currentLabel != null && currentLabel !in data.labels) filter = F_NOTES
     }
 
-    BackHandler(enabled = drawerState.isOpen || filter != F_NOTES || query.isNotEmpty()) {
+    BackHandler(enabled = drawerState.isOpen || filter != F_NOTES || query.isNotEmpty() || tab == "pdfs") {
         when {
             drawerState.isOpen -> scope.launch { drawerState.close() }
+            tab == "pdfs" -> tab = "notes"
             query.isNotEmpty() -> query = ""
             else -> filter = F_NOTES
         }
     }
 
-    val backupLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
+    val backupLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/zip")) { uri ->
         if (uri != null) scope.launch {
             val ok = vm.exportBackup(uri)
             snackbar.showSnackbar(context.getString(if (ok) R.string.backup_done else R.string.restore_failed))
@@ -150,55 +171,97 @@ fun HomeScreen(
         scope.launch { drawerState.close() }
     }
 
-    // ---------- which notes to show
     val visible = data.notes.filter { n ->
         when {
             filter == F_TRASH -> n.isTrashed
             n.isTrashed -> false
             filter == F_ARCHIVE -> n.archived
             currentLabel != null -> currentLabel in n.labels && !n.archived
-            query.isNotBlank() -> true // search notes + archive
+            query.isNotBlank() -> true
             else -> !n.archived
         } && n.matches(query)
     }.sortedByDescending { it.updated }
 
+    val inNotes = filter == F_NOTES || currentLabel != null
+    val pinned = if (inNotes) visible.filter { it.pinned } else emptyList()
+    val others = visible - pinned.toSet()
+    val heading = when {
+        filter == F_ARCHIVE -> stringResource(R.string.archive)
+        filter == F_TRASH -> stringResource(R.string.trash)
+        currentLabel != null -> currentLabel
+        else -> stringResource(R.string.my_notes)
+    }
+
+    val topHeader: @Composable () -> Unit = {
+        Column {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.fillMaxWidth().padding(top = 14.dp),
+            ) {
+                RoundIconButton(Icons.Outlined.Menu, stringResource(R.string.menu)) {
+                    scope.launch { drawerState.open() }
+                }
+                Spacer(Modifier.weight(1f))
+                RoundIconButton(Icons.Outlined.HelpOutline, stringResource(R.string.how_to_use), onOpenHelp)
+            }
+            Spacer(Modifier.height(18.dp))
+            Text(
+                stringResource(R.string.app_name).uppercase(),
+                fontSize = 12.sp,
+                fontWeight = FontWeight.Medium,
+                letterSpacing = 0.6.sp,
+                color = ez.muted,
+            )
+            Text(
+                if (tab == "pdfs") stringResource(R.string.pdfs) else heading,
+                style = MaterialTheme.typography.headlineLarge,
+                modifier = Modifier.padding(top = 2.dp),
+            )
+            if (filter == F_NOTES || tab == "pdfs") {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    modifier = Modifier.padding(top = 14.dp).fillMaxWidth().background(ez.soft, RoundedCornerShape(14.dp)).padding(4.dp),
+                ) {
+                    listOf("notes" to R.string.notes, "pdfs" to R.string.pdfs).forEach { (k, label) ->
+                        val sel = tab == k
+                        Surface(
+                            onClick = { tab = k; query = "" },
+                            shape = RoundedCornerShape(11.dp),
+                            color = if (sel) ez.ink else androidx.compose.ui.graphics.Color.Transparent,
+                            contentColor = if (sel) ez.onInk else ez.ink,
+                            modifier = Modifier.weight(1f).height(38.dp),
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Text(stringResource(label), fontSize = 14.sp, fontWeight = if (sel) FontWeight.SemiBold else FontWeight.Normal)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     ModalNavigationDrawer(
         drawerState = drawerState,
         drawerContent = {
-            ModalDrawerSheet {
+            ModalDrawerSheet(drawerContainerColor = ez.ground) {
                 Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 12.dp)) {
                     Text(
                         stringResource(R.string.app_name),
-                        style = MaterialTheme.typography.titleLarge,
-                        modifier = Modifier.padding(start = 16.dp, top = 20.dp, bottom = 16.dp),
+                        style = MaterialTheme.typography.headlineSmall,
+                        modifier = Modifier.padding(start = 16.dp, top = 24.dp, bottom = 16.dp),
                     )
                     DrawerItem(Icons.Outlined.Lightbulb, stringResource(R.string.notes), filter == F_NOTES) { select(F_NOTES) }
-                    if (data.labels.isNotEmpty()) {
-                        Text(
-                            stringResource(R.string.labels),
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.padding(start = 16.dp, top = 12.dp, bottom = 4.dp),
-                        )
-                        data.labels.forEach { l ->
-                            DrawerItem(Icons.Outlined.Label, l, filter == F_LABEL + l) { select(F_LABEL + l) }
-                        }
-                    }
+                    DrawerItem(Icons.Outlined.Archive, stringResource(R.string.archive), filter == F_ARCHIVE) { select(F_ARCHIVE) }
+                    DrawerItem(Icons.Outlined.Delete, stringResource(R.string.trash), filter == F_TRASH) { select(F_TRASH) }
                     DrawerItem(Icons.Outlined.Edit, stringResource(R.string.edit_labels), false) {
                         showLabelEditor = true
                         scope.launch { drawerState.close() }
                     }
-                    DrawerItem(Icons.Outlined.Archive, stringResource(R.string.archive), filter == F_ARCHIVE) { select(F_ARCHIVE) }
-                    DrawerItem(Icons.Outlined.Delete, stringResource(R.string.trash), filter == F_TRASH) { select(F_TRASH) }
-                    HorizontalDivider(Modifier.padding(vertical = 8.dp))
-                    DrawerItem(Icons.Outlined.Backup, stringResource(R.string.backup), false) {
+                    HorizontalDivider(Modifier.padding(vertical = 8.dp), color = ez.line)
+                    DrawerItem(Icons.Outlined.HelpOutline, stringResource(R.string.how_to_use), false) {
                         scope.launch { drawerState.close() }
-                        val stamp = SimpleDateFormat("yyyy-MM-dd", Locale.ROOT).format(Date())
-                        backupLauncher.launch("SmartNotes-backup-$stamp.json")
-                    }
-                    DrawerItem(Icons.Outlined.Restore, stringResource(R.string.restore_backup), false) {
-                        scope.launch { drawerState.close() }
-                        restoreLauncher.launch(arrayOf("*/*"))
+                        onOpenHelp()
                     }
                     DrawerItem(Icons.Outlined.Calculate, stringResource(R.string.calculation), false) {
                         scope.launch { drawerState.close() }
@@ -208,111 +271,149 @@ fun HomeScreen(
                         showLanguage = true
                         scope.launch { drawerState.close() }
                     }
+                    DrawerItem(Icons.Outlined.Backup, stringResource(R.string.backup), false) {
+                        scope.launch { drawerState.close() }
+                        val stamp = SimpleDateFormat("yyyy-MM-dd", Locale.ROOT).format(Date())
+                        backupLauncher.launch("EZSmartNotes-backup-$stamp.zip")
+                    }
+                    DrawerItem(Icons.Outlined.Restore, stringResource(R.string.restore_backup), false) {
+                        scope.launch { drawerState.close() }
+                        restoreLauncher.launch(arrayOf("*/*"))
+                    }
                     Spacer(Modifier.height(16.dp))
                 }
             }
         },
     ) {
-        Scaffold(
-            snackbarHost = { SnackbarHost(snackbar) },
-            topBar = {
-                SearchBar(
-                    query = query,
-                    onQuery = { query = it },
-                    onMenu = { scope.launch { drawerState.open() } },
-                )
-            },
-            bottomBar = {
-                if (filter == F_NOTES || currentLabel != null) {
-                    BottomAppBar(
-                        actions = {
-                            IconButton(onClick = { onCreate(true, currentLabel) }) {
-                                Icon(Icons.Outlined.CheckBox, contentDescription = stringResource(R.string.new_list))
-                            }
-                        },
-                        floatingActionButton = {
-                            FloatingActionButton(
-                                onClick = { onCreate(false, currentLabel) },
-                                containerColor = MaterialTheme.colorScheme.primaryContainer,
-                                elevation = FloatingActionButtonDefaults.bottomAppBarFabElevation(),
+        Box(Modifier.fillMaxSize()) {
+          if (tab == "pdfs") {
+            PdfsTab(pdfStore, header = { topHeader() }, onOpen = onOpenPdf)
+          } else {
+            LazyVerticalStaggeredGrid(
+                columns = StaggeredGridCells.Adaptive(160.dp),
+                contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = 120.dp),
+                verticalItemSpacing = 10.dp,
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                modifier = Modifier.fillMaxSize().statusBarsPadding(),
+            ) {
+                item(span = StaggeredGridItemSpan.FullLine, key = "header") {
+                    Column {
+                        topHeader()
+                        Spacer(Modifier.height(14.dp))
+                        SearchField(query) { query = it }
+                        if (inNotes && data.labels.isNotEmpty()) {
+                            Row(
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                modifier = Modifier.padding(top = 14.dp).horizontalScroll(rememberScrollState()),
                             ) {
-                                Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.new_note))
+                                Chip(stringResource(R.string.all), filter == F_NOTES) { filter = F_NOTES }
+                                data.labels.forEach { l -> Chip(l, filter == F_LABEL + l) { filter = F_LABEL + l } }
                             }
-                        },
-                    )
-                }
-            },
-        ) { padding ->
-            val pinned = if (filter == F_NOTES || currentLabel != null) visible.filter { it.pinned } else emptyList()
-            val others = visible - pinned.toSet()
-
-            Box(Modifier.fillMaxSize().padding(padding)) {
-                LazyVerticalStaggeredGrid(
-                    columns = StaggeredGridCells.Adaptive(160.dp),
-                    contentPadding = PaddingValues(12.dp),
-                    verticalItemSpacing = 8.dp,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    modifier = Modifier.fillMaxSize(),
-                ) {
-                    val heading = when {
-                        filter == F_ARCHIVE -> context.getString(R.string.archive)
-                        filter == F_TRASH -> context.getString(R.string.trash)
-                        currentLabel != null -> currentLabel
-                        else -> null
-                    }
-                    if (heading != null) {
-                        item(span = StaggeredGridItemSpan.FullLine, key = "heading") {
-                            Text(heading, style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(4.dp))
                         }
-                    }
-                    if (filter == F_TRASH && visible.isNotEmpty()) {
-                        item(span = StaggeredGridItemSpan.FullLine, key = "trashinfo") {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
+                        if (filter == F_TRASH && visible.isNotEmpty()) {
+                            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 12.dp)) {
                                 Text(
                                     stringResource(R.string.trash_info),
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    modifier = Modifier.weight(1f).padding(start = 4.dp),
+                                    fontSize = 12.sp,
+                                    color = ez.muted,
+                                    modifier = Modifier.weight(1f),
                                 )
                                 TextButton(onClick = { showEmptyTrash = true }) { Text(stringResource(R.string.empty_trash_btn)) }
                             }
                         }
-                    }
-                    if (pinned.isNotEmpty()) {
-                        item(span = StaggeredGridItemSpan.FullLine, key = "pinnedH") { SectionHeader(stringResource(R.string.pinned)) }
-                        items(pinned, key = { it.id }) { n -> NoteCard(n) { onOpen(n.id) } }
-                        if (others.isNotEmpty()) {
-                            item(span = StaggeredGridItemSpan.FullLine, key = "othersH") { SectionHeader(stringResource(R.string.others)) }
-                        }
-                    }
-                    items(others, key = { it.id }) { n ->
-                        NoteCard(n) { if (n.isTrashed) trashDialogNote = n else onOpen(n.id) }
+                        Spacer(Modifier.height(8.dp))
                     }
                 }
-
-                if (visible.isEmpty()) {
-                    val (icon, msg) = when {
-                        query.isNotBlank() -> Icons.Outlined.Lightbulb to R.string.empty_search
-                        filter == F_ARCHIVE -> Icons.Outlined.Archive to R.string.empty_archive
-                        filter == F_TRASH -> Icons.Outlined.Delete to R.string.empty_trash
-                        currentLabel != null -> Icons.Outlined.Label to R.string.empty_label
-                        else -> Icons.Outlined.Lightbulb to R.string.empty_notes
+                if (pinned.isNotEmpty()) {
+                    item(span = StaggeredGridItemSpan.FullLine, key = "pinnedH") { SectionHeader(stringResource(R.string.pinned)) }
+                    items(pinned, key = { it.id }) { n -> NoteCard(n, vm.images) { onOpen(n.id) } }
+                    if (others.isNotEmpty()) {
+                        item(span = StaggeredGridItemSpan.FullLine, key = "othersH") { SectionHeader(stringResource(R.string.others)) }
                     }
-                    Column(Modifier.align(Alignment.Center), horizontalAlignment = Alignment.CenterHorizontally) {
-                        Icon(icon, null, Modifier.size(96.dp), tint = MaterialTheme.colorScheme.outline)
-                        Spacer(Modifier.height(12.dp))
-                        Text(stringResource(msg), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                items(others, key = { it.id }) { n ->
+                    NoteCard(n, vm.images) { if (n.isTrashed) trashDialogNote = n else onOpen(n.id) }
+                }
+                if (visible.isEmpty()) {
+                    item(span = StaggeredGridItemSpan.FullLine, key = "empty") {
+                        val msg = when {
+                            query.isNotBlank() -> R.string.empty_search
+                            filter == F_ARCHIVE -> R.string.empty_archive
+                            filter == F_TRASH -> R.string.empty_trash
+                            currentLabel != null -> R.string.empty_label
+                            else -> R.string.empty_notes
+                        }
+                        Column(
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            modifier = Modifier.fillMaxWidth().padding(top = 80.dp),
+                        ) {
+                            Icon(Icons.Outlined.Lightbulb, null, Modifier.size(72.dp), tint = ez.chipLine)
+                            Spacer(Modifier.height(12.dp))
+                            Text(stringResource(msg), color = ez.muted)
+                            if (filter == F_NOTES && query.isBlank()) {
+                                TextButton(onClick = onOpenHelp) { Text(stringResource(R.string.how_to_use)) }
+                            }
+                        }
+                    }
+                }
+            }
+
+          }
+
+            Column(
+                Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(horizontal = 20.dp, vertical = 16.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                SnackbarHost(snackbar)
+                if (inNotes && tab == "notes") {
+                    Surface(shape = RoundedCornerShape(32.dp), color = ez.ink, modifier = Modifier.fillMaxWidth().height(64.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(start = 10.dp, end = 8.dp)) {
+                            IconButton(onClick = { onCreate("list", currentLabel) }) {
+                                Icon(Icons.Outlined.CheckBox, stringResource(R.string.new_list), tint = ez.onInk)
+                            }
+                            Box {
+                                IconButton(onClick = { showImageMenu = true }) {
+                                    Icon(Icons.Outlined.Image, stringResource(R.string.new_image_note), tint = ez.onInk)
+                                }
+                                DropdownMenu(expanded = showImageMenu, onDismissRequest = { showImageMenu = false }) {
+                                    DropdownMenuItem(
+                                        text = { Text(stringResource(R.string.take_photo)) },
+                                        leadingIcon = { Icon(Icons.Outlined.PhotoCamera, null) },
+                                        onClick = { showImageMenu = false; onCreate("camera", currentLabel) },
+                                    )
+                                    DropdownMenuItem(
+                                        text = { Text(stringResource(R.string.choose_image)) },
+                                        leadingIcon = { Icon(Icons.Outlined.PhotoLibrary, null) },
+                                        onClick = { showImageMenu = false; onCreate("gallery", currentLabel) },
+                                    )
+                                }
+                            }
+                            IconButton(onClick = { onCreate("draw", currentLabel) }) {
+                                Icon(Icons.Outlined.Draw, stringResource(R.string.new_drawing), tint = ez.onInk)
+                            }
+                            Spacer(Modifier.weight(1f))
+                            Surface(
+                                onClick = { onCreate("text", currentLabel) },
+                                shape = RoundedCornerShape(24.dp),
+                                color = ez.surface,
+                                contentColor = ez.ink,
+                                modifier = Modifier.height(48.dp),
+                            ) {
+                                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(horizontal = 20.dp)) {
+                                    Icon(Icons.Filled.Add, null, Modifier.size(20.dp))
+                                    Spacer(Modifier.width(8.dp))
+                                    Text(stringResource(R.string.new_note), fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                                }
+                            }
+                        }
                     }
                 }
             }
         }
     }
 
-    // ---------- dialogs
     if (showLabelEditor) LabelEditorDialog(data.labels, vm) { showLabelEditor = false }
-
     if (showLanguage) LanguageDialog { showLanguage = false }
-
     if (showEmptyTrash) {
         AlertDialog(
             onDismissRequest = { showEmptyTrash = false },
@@ -323,7 +424,6 @@ fun HomeScreen(
             dismissButton = { TextButton(onClick = { showEmptyTrash = false }) { Text(stringResource(R.string.cancel)) } },
         )
     }
-
     trashDialogNote?.let { n ->
         AlertDialog(
             onDismissRequest = { trashDialogNote = null },
@@ -348,36 +448,62 @@ fun HomeScreen(
 }
 
 @Composable
-private fun SearchBar(query: String, onQuery: (String) -> Unit, onMenu: () -> Unit) {
+fun RoundIconButton(icon: ImageVector, description: String, onClick: () -> Unit) {
+    val ez = Ez.colors
     Surface(
+        onClick = onClick,
         shape = CircleShape,
-        color = MaterialTheme.colorScheme.surfaceContainer,
-        modifier = Modifier
-            .statusBarsPadding()
-            .padding(horizontal = 12.dp, vertical = 8.dp)
-            .fillMaxWidth()
-            .height(52.dp),
+        color = ez.surface,
+        border = BorderStroke(1.dp, ez.line),
+        modifier = Modifier.size(44.dp),
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = onMenu) { Icon(Icons.Filled.Menu, stringResource(R.string.menu)) }
+        Box(contentAlignment = Alignment.Center) { Icon(icon, description, tint = ez.ink, modifier = Modifier.size(20.dp)) }
+    }
+}
+
+@Composable
+private fun SearchField(query: String, onQuery: (String) -> Unit) {
+    val ez = Ez.colors
+    Surface(
+        shape = RoundedCornerShape(24.dp),
+        color = ez.surface,
+        border = BorderStroke(1.dp, ez.line),
+        modifier = Modifier.fillMaxWidth().height(48.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(start = 16.dp, end = 4.dp)) {
+            Icon(Icons.Outlined.Search, null, tint = ez.muted, modifier = Modifier.size(19.dp))
+            Spacer(Modifier.width(10.dp))
             Box(Modifier.weight(1f)) {
-                if (query.isEmpty()) {
-                    Text(stringResource(R.string.search_hint), color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
+                if (query.isEmpty()) Text(stringResource(R.string.search_hint), color = ez.muted, fontSize = 15.sp)
                 BasicTextField(
                     value = query,
                     onValueChange = onQuery,
                     singleLine = true,
-                    textStyle = MaterialTheme.typography.bodyLarge.copy(color = MaterialTheme.colorScheme.onSurface),
-                    cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+                    textStyle = MaterialTheme.typography.bodyMedium.copy(color = ez.ink, fontSize = 15.sp),
+                    cursorBrush = SolidColor(ez.ink),
                     modifier = Modifier.fillMaxWidth(),
                 )
             }
             if (query.isNotEmpty()) {
-                IconButton(onClick = { onQuery("") }) { Icon(Icons.Filled.Close, stringResource(R.string.clear)) }
-            } else {
-                Spacer(Modifier.width(16.dp))
+                IconButton(onClick = { onQuery("") }) { Icon(Icons.Filled.Close, stringResource(R.string.clear), tint = ez.muted) }
             }
+        }
+    }
+}
+
+@Composable
+private fun Chip(text: String, selected: Boolean, onClick: () -> Unit) {
+    val ez = Ez.colors
+    Surface(
+        onClick = onClick,
+        shape = RoundedCornerShape(17.dp),
+        color = if (selected) ez.ink else ez.ground,
+        contentColor = if (selected) ez.onInk else ez.ink,
+        border = if (selected) null else BorderStroke(1.dp, ez.chipLine),
+        modifier = Modifier.height(34.dp),
+    ) {
+        Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(horizontal = 15.dp)) {
+            Text(text, fontSize = 13.sp, fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal)
         }
     }
 }
@@ -386,19 +512,28 @@ private fun SearchBar(query: String, onQuery: (String) -> Unit, onMenu: () -> Un
 private fun SectionHeader(text: String) {
     Text(
         text.uppercase(),
-        style = MaterialTheme.typography.labelSmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.padding(start = 6.dp, top = 8.dp, bottom = 2.dp),
+        fontSize = 12.sp,
+        fontWeight = FontWeight.SemiBold,
+        letterSpacing = 0.7.sp,
+        color = Ez.colors.muted,
+        modifier = Modifier.padding(start = 2.dp, top = 12.dp, bottom = 2.dp),
     )
 }
 
 @Composable
 private fun DrawerItem(icon: ImageVector, label: String, selected: Boolean, onClick: () -> Unit) {
+    val ez = Ez.colors
     NavigationDrawerItem(
         icon = { Icon(icon, null) },
         label = { Text(label) },
         selected = selected,
         onClick = onClick,
+        colors = NavigationDrawerItemDefaults.colors(
+            selectedContainerColor = ez.ink,
+            selectedIconColor = ez.onInk,
+            selectedTextColor = ez.onInk,
+            unselectedContainerColor = ez.ground,
+        ),
     )
 }
 

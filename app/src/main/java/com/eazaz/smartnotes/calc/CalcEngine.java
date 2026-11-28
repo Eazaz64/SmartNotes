@@ -61,13 +61,22 @@ public final class CalcEngine {
         public static Config defaults() { return new Config(defaultWords(), '+'); }
     }
 
-    /** A counted number in the output text (start inclusive, end exclusive). */
+    /**
+     * A counted number in the output text (start inclusive, end exclusive).
+     * {@code group} is the line index of the total/remaining line using it; {@code order} is its
+     * position in that calculation (for Excel-style colours); {@code formula} marks the copy of the
+     * number written inside the group line itself.
+     */
     public static final class Highlight {
         public final int start, end;
         public final boolean excluded;
         public final String key;
-        Highlight(int start, int end, boolean excluded, String key) {
+        public final int group;
+        public final int order;
+        public final boolean formula;
+        Highlight(int start, int end, boolean excluded, String key, int group, int order, boolean formula) {
             this.start = start; this.end = end; this.excluded = excluded; this.key = key;
+            this.group = group; this.order = order; this.formula = formula;
         }
     }
 
@@ -132,7 +141,7 @@ public final class CalcEngine {
         String[] keys = lineKeys(lines);
         String[] out = new String[lines.length];
         List<Entry> block = new ArrayList<>();
-        List<Object[]> hl = new ArrayList<>(); // {line, start, end, excluded, key}
+        List<Object[]> hl = new ArrayList<>(); // {line, start, end, excluded, key, group, order, formula}
         int heading = 0;
 
         int pos = 0, shift = 0, newCursor = cursor;
@@ -148,6 +157,7 @@ public final class CalcEngine {
 
             String newL = L;
             Entry own = null;
+            List<Object[]> lineHl = new ArrayList<>(); // formula highlights for this line
             String trimmed = L.trim();
 
             if (trimmed.isEmpty()) {
@@ -199,24 +209,32 @@ public final class CalcEngine {
                             if (e.consumed || (sinceHeading && e.heading != heading)) continue;
                             if (excluded.contains(e.key)) exc.add(e); else inc.add(e);
                         }
-                        for (Entry e : exc) hl.add(new Object[]{e.line, e.start, e.end, true, e.key});
+                        for (Entry e : exc) hl.add(new Object[]{e.line, e.start, e.end, true, e.key, i, -1, false});
                         Double v = inc.isEmpty() ? null : fold(inc, op);
                         if (v != null) {
                             boolean bn = false;
                             StringBuilder f = new StringBuilder();
+                            int[] tokStart = new int[inc.size()];
+                            int[] tokEnd = new int[inc.size()];
                             for (int k = 0; k < inc.size(); k++) {
                                 Entry e = inc.get(k);
                                 if (e.bangla) bn = true;
                                 if (k > 0) f.append(' ').append(opSymbol(op)).append(' ');
+                                tokStart[k] = f.length();
                                 f.append(format(e.value));
+                                tokEnd[k] = f.length();
                             }
                             String ans = format(v);
                             String body = (inc.size() >= 2 || !keyword) ? f + " = " + ans : ans;
                             if (bn) { body = toBanglaDigits(body); ans = toBanglaDigits(ans); }
                             newL = label + "= " + body;
-                            for (Entry e : inc) {
+                            boolean showFormula = inc.size() >= 2 || !keyword;
+                            int base = label.length() + 2;
+                            for (int k = 0; k < inc.size(); k++) {
+                                Entry e = inc.get(k);
                                 e.consumed = true;
-                                hl.add(new Object[]{e.line, e.start, e.end, false, e.key});
+                                hl.add(new Object[]{e.line, e.start, e.end, false, e.key, i, k, false});
+                                if (showFormula) lineHl.add(new Object[]{i, base + tokStart[k], base + tokEnd[k], false, e.key, i, k, true});
                             }
                             own = new Entry(i, v, newL.length() - ans.length(), newL.length(), heading, keys[i], bn);
                         } else if (!exc.isEmpty() && !r.isEmpty() && !r.equals("?")) {
@@ -253,7 +271,9 @@ public final class CalcEngine {
                 }
             }
 
+            boolean reverted = false;
             if (frozen && !newL.equals(L)) {
+                reverted = true;
                 newL = L;
                 if (own != null) {
                     int[] t = lastNumber(L);
@@ -261,6 +281,7 @@ public final class CalcEngine {
                 }
             }
             if (own != null) block.add(own);
+            if (!reverted) hl.addAll(lineHl);
 
             if (!newL.equals(L)) {
                 changed = true;
@@ -284,7 +305,8 @@ public final class CalcEngine {
         List<Highlight> highlights = new ArrayList<>();
         for (Object[] h : hl) {
             int line = (Integer) h[0];
-            highlights.add(new Highlight(starts[line] + (Integer) h[1], starts[line] + (Integer) h[2], (Boolean) h[3], (String) h[4]));
+            highlights.add(new Highlight(starts[line] + (Integer) h[1], starts[line] + (Integer) h[2], (Boolean) h[3], (String) h[4],
+                    (Integer) h[5], (Integer) h[6], (Boolean) h[7]));
         }
         newCursor = Math.max(0, Math.min(newCursor, result.length()));
         return new Output(result, changed ? newCursor : cursor, highlights);

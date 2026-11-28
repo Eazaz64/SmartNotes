@@ -9,6 +9,18 @@ data class CheckItem(
     val checked: Boolean = false,
 )
 
+/**
+ * A picture in a note.
+ * [file] is what is shown. [drawing] holds the strokes when it was drawn or marked up in the app,
+ * and [source] is the original photo under a mark-up (kept so marks can be changed later).
+ */
+data class NoteImage(
+    val id: Long,
+    val file: String,
+    val drawing: String? = null,
+    val source: String? = null,
+)
+
 data class Note(
     val id: Long,
     val title: String = "",
@@ -24,13 +36,14 @@ data class Note(
     val calcMode: String? = null,
     /** Lines the user removed from calculations (see CalcEngine keys). */
     val excluded: List<String> = emptyList(),
+    val images: List<NoteImage> = emptyList(),
     val created: Long = System.currentTimeMillis(),
     val updated: Long = System.currentTimeMillis(),
 ) {
     val isTrashed: Boolean get() = trashedAt != null
 
     val isEmpty: Boolean
-        get() = title.isBlank() && content.isBlank() && items.all { it.text.isBlank() }
+        get() = title.isBlank() && content.isBlank() && items.all { it.text.isBlank() } && images.isEmpty()
 
     fun matches(query: String): Boolean {
         if (query.isBlank()) return true
@@ -63,6 +76,14 @@ data class Note(
         put("labels", JSONArray(labels))
         if (calcMode != null) put("calcMode", calcMode)
         put("excluded", JSONArray(excluded))
+        put("images", JSONArray().apply {
+            images.forEach { img ->
+                put(JSONObject().put("id", img.id).put("file", img.file).apply {
+                    if (img.drawing != null) put("drawing", img.drawing)
+                    if (img.source != null) put("source", img.source)
+                })
+            }
+        })
         put("created", created)
         put("updated", updated)
     }
@@ -72,6 +93,7 @@ data class Note(
             val itemsArr = o.optJSONArray("items") ?: JSONArray()
             val labelsArr = o.optJSONArray("labels") ?: JSONArray()
             val excludedArr = o.optJSONArray("excluded") ?: JSONArray()
+            val imagesArr = o.optJSONArray("images") ?: JSONArray()
             return Note(
                 id = o.getLong("id"),
                 title = o.optString("title"),
@@ -92,6 +114,14 @@ data class Note(
                     else -> null
                 },
                 excluded = (0 until excludedArr.length()).map { excludedArr.getString(it) },
+                images = (0 until imagesArr.length()).map {
+                    val i = imagesArr.getJSONObject(it)
+                    NoteImage(
+                        i.getLong("id"), i.getString("file"),
+                        if (i.has("drawing")) i.getString("drawing") else null,
+                        if (i.has("source")) i.getString("source") else null,
+                    )
+                },
                 created = o.optLong("created", System.currentTimeMillis()),
                 updated = o.optLong("updated", System.currentTimeMillis()),
             )

@@ -6,89 +6,141 @@ import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 
-private val Light = lightColorScheme(
-    primary = Color(0xFFB06000),
-    onPrimary = Color.White,
-    primaryContainer = Color(0xFFFEEFC3),
-    onPrimaryContainer = Color(0xFF3C2800),
-    secondaryContainer = Color(0xFFFEEFC3),
-    onSecondaryContainer = Color(0xFF3C2800),
-    background = Color.White,
-    surface = Color.White,
-    surfaceContainer = Color(0xFFF1F3F4),
-    surfaceContainerHigh = Color(0xFFF1F3F4),
-    surfaceContainerLow = Color.White,
-    onSurface = Color(0xFF202124),
-    onSurfaceVariant = Color(0xFF5F6368),
-    outline = Color(0xFFDADCE0),
-    outlineVariant = Color(0xFFE0E0E0),
+/** The app's own colours (flat black & white with a soft sage/sand accent). */
+@Immutable
+data class EzColors(
+    val ground: Color,       // app background
+    val surface: Color,      // notes, cards, sheets
+    val ink: Color,          // main text, filled buttons
+    val onInk: Color,        // text on filled buttons
+    val muted: Color,        // secondary text
+    val line: Color,         // borders
+    val chipLine: Color,     // outlined chip border
+    val soft: Color,         // label chip fill, segmented track
+    val raised: Color,       // dark "ink" card in dark mode
+    val activeLine: Color,   // background of the line you are on
+    val counted: Color,      // numbers counted in a total
+    val yellow: Color,       // accents (totals, Done)
+    val keyboardBar: Color,  // symbol bar
+    val refs: List<Color>,   // Excel-style reference colours
+    val dark: Boolean,
+) {
+    fun ref(i: Int): Color = refs[((i % refs.size) + refs.size) % refs.size]
+}
+
+val LightEz = EzColors(
+    ground = Color(0xFFF5F4EF), surface = Color.White, ink = Color(0xFF151515), onInk = Color.White,
+    muted = Color(0xFF6B6B66), line = Color(0xFFE2E0D8), chipLine = Color(0xFFD6D3C9), soft = Color(0xFFF0EFE9),
+    raised = Color(0xFF151515), activeLine = Color(0xFFFBF4DA), counted = Color(0xFF9A5B00),
+    yellow = Color(0xFFF2C94C), keyboardBar = Color(0xFFF5F4EF),
+    refs = listOf(Color(0xFF2563EB), Color(0xFFDC2626), Color(0xFF15803D), Color(0xFF7C3AED), Color(0xFFC2410C), Color(0xFF0E7490)),
+    dark = false,
 )
 
-private val Dark = darkColorScheme(
-    primary = Color(0xFFFDD663),
-    onPrimary = Color(0xFF3C2800),
-    primaryContainer = Color(0xFF41331C),
-    onPrimaryContainer = Color(0xFFFEEFC3),
-    secondaryContainer = Color(0xFF41331C),
-    onSecondaryContainer = Color(0xFFFEEFC3),
-    background = Color(0xFF202124),
-    surface = Color(0xFF202124),
-    surfaceContainer = Color(0xFF2D2E31),
-    surfaceContainerHigh = Color(0xFF2D2E31),
-    surfaceContainerLow = Color(0xFF202124),
-    onSurface = Color(0xFFE8EAED),
-    onSurfaceVariant = Color(0xFF9AA0A6),
-    outline = Color(0xFF5F6368),
-    outlineVariant = Color(0xFF3C4043),
+val DarkEz = EzColors(
+    ground = Color(0xFF121211), surface = Color(0xFF1E1E1C), ink = Color(0xFFEDEDE8), onInk = Color(0xFF121211),
+    muted = Color(0xFFA3A39C), line = Color(0xFF2E2E2B), chipLine = Color(0xFF3A3A37), soft = Color(0xFF2A2A28),
+    raised = Color(0xFF2A2A27), activeLine = Color(0xFF3A321A), counted = Color(0xFFF2C94C),
+    yellow = Color(0xFFF2C94C), keyboardBar = Color(0xFF121211),
+    refs = listOf(Color(0xFF6FA0FF), Color(0xFFFF7A70), Color(0xFF4ADE80), Color(0xFFB794F6), Color(0xFFFFB066), Color(0xFF5EEAD4)),
+    dark = true,
 )
 
-/** Keep-style soft note colors. Index 0 = no color. */
+val LocalEz = staticCompositionLocalOf { LightEz }
+
+object Ez {
+    val colors: EzColors
+        @Composable @ReadOnlyComposable get() = LocalEz.current
+}
+
+/** Monospace for note text so numbers line up. */
+val NoteFont = FontFamily.Monospace
+
+/**
+ * Note colours. 0 = plain, 7 = "ink" (black card with light text).
+ * Older notes with other numbers show as plain.
+ */
 object NoteColors {
-    val light = listOf(
-        Color.Unspecified, Color(0xFFFAAFA8), Color(0xFFF39F76), Color(0xFFFFF8B8),
-        Color(0xFFE2F6D3), Color(0xFFB4DDD3), Color(0xFFD4E4ED), Color(0xFFAECCDC),
-        Color(0xFFD3BFDB), Color(0xFFF6E2DD), Color(0xFFE9E3D4), Color(0xFFEFEFF1),
+    const val INK = 7
+    private val light = listOf(
+        Color.Unspecified, Color(0xFFDDE3D3), Color(0xFFF2E6B8), Color(0xFFF1DCD6),
+        Color(0xFFD9E4EC), Color(0xFFE3DDEA), Color(0xFFE6E3DC), Color(0xFF151515),
     )
-    val dark = listOf(
-        Color.Unspecified, Color(0xFF77172E), Color(0xFF692B17), Color(0xFF7C4A03),
-        Color(0xFF264D3B), Color(0xFF0C625D), Color(0xFF256377), Color(0xFF284255),
-        Color(0xFF472E5B), Color(0xFF6C394F), Color(0xFF4B443A), Color(0xFF232427),
+    private val dark = listOf(
+        Color.Unspecified, Color(0xFF2F3A2C), Color(0xFF3D3522), Color(0xFF3F2A27),
+        Color(0xFF24323C), Color(0xFF2E2838), Color(0xFF2B2A27), Color(0xFF2A2A27),
     )
     val count get() = light.size
 
+    private fun safe(i: Int) = if (i in light.indices) i else 0
+
     @Composable
     fun of(index: Int): Color {
-        val list = if (isSystemInDarkTheme()) dark else light
-        val c = list.getOrElse(index) { Color.Unspecified }
-        return if (c == Color.Unspecified) MaterialTheme.colorScheme.surface else c
+        val c = (if (Ez.colors.dark) dark else light)[safe(index)]
+        return if (c == Color.Unspecified) Ez.colors.surface else c
     }
 
-    /** Colors used for shared images/PDFs (always the light version, easy to read). */
+    /** Text colour on a note of this colour. */
+    @Composable
+    fun contentOf(index: Int): Color =
+        if (safe(index) == INK && !Ez.colors.dark) Color.White else Ez.colors.ink
+
+    @Composable
+    fun mutedOf(index: Int): Color =
+        if (safe(index) == INK && !Ez.colors.dark) Color(0xFFA9A9A2) else Ez.colors.muted
+
+    /** Shared images/PDFs always use the light version. */
     fun shareArgb(index: Int): Int {
-        val c = light.getOrElse(index) { Color.Unspecified }
+        val c = light[safe(index)]
         return if (c == Color.Unspecified) 0xFFFFFFFF.toInt() else c.toArgb()
     }
+
+    fun shareTextArgb(index: Int): Int = if (safe(index) == INK) 0xFFFFFFFF.toInt() else 0xFF151515.toInt()
+    fun shareMutedArgb(index: Int): Int = if (safe(index) == INK) 0xFFA9A9A2.toInt() else 0xFF6B6B66.toInt()
 }
+
+private fun scheme(e: EzColors) = if (e.dark) darkColorScheme(
+    primary = e.ink, onPrimary = e.onInk, primaryContainer = e.soft, onPrimaryContainer = e.ink,
+    secondaryContainer = e.soft, onSecondaryContainer = e.ink,
+    background = e.ground, onBackground = e.ink, surface = e.surface, onSurface = e.ink,
+    surfaceContainer = e.surface, surfaceContainerHigh = e.surface, surfaceContainerHighest = e.soft,
+    surfaceContainerLow = e.ground, surfaceContainerLowest = e.ground,
+    onSurfaceVariant = e.muted, outline = e.chipLine, outlineVariant = e.line,
+) else lightColorScheme(
+    primary = e.ink, onPrimary = e.onInk, primaryContainer = e.soft, onPrimaryContainer = e.ink,
+    secondaryContainer = e.soft, onSecondaryContainer = e.ink,
+    background = e.ground, onBackground = e.ink, surface = e.surface, onSurface = e.ink,
+    surfaceContainer = e.surface, surfaceContainerHigh = e.surface, surfaceContainerHighest = e.soft,
+    surfaceContainerLow = e.ground, surfaceContainerLowest = e.ground,
+    onSurfaceVariant = e.muted, outline = e.chipLine, outlineVariant = e.line,
+)
 
 private val AppTypography = Typography().let { t ->
     t.copy(
-        titleLarge = t.titleLarge.copy(fontWeight = FontWeight.Medium, fontSize = 22.sp),
-        titleMedium = t.titleMedium.copy(fontWeight = FontWeight.Medium),
-        bodyLarge = TextStyle(fontSize = 17.sp, lineHeight = 26.sp),
+        headlineLarge = t.headlineLarge.copy(fontWeight = FontWeight.ExtraBold, fontSize = 32.sp, letterSpacing = (-0.5).sp),
+        headlineSmall = t.headlineSmall.copy(fontWeight = FontWeight.ExtraBold, fontSize = 25.sp),
+        titleLarge = t.titleLarge.copy(fontWeight = FontWeight.Bold, fontSize = 20.sp),
+        titleMedium = t.titleMedium.copy(fontWeight = FontWeight.Bold, fontSize = 16.sp),
+        bodyLarge = TextStyle(fontFamily = NoteFont, fontSize = 15.5.sp, lineHeight = 30.sp),
+        labelSmall = t.labelSmall.copy(fontWeight = FontWeight.SemiBold, letterSpacing = 0.8.sp),
     )
 }
 
 @Composable
 fun SmartNotesTheme(content: @Composable () -> Unit) {
-    MaterialTheme(
-        colorScheme = if (isSystemInDarkTheme()) Dark else Light,
-        typography = AppTypography,
-        content = content,
-    )
+    val ez = if (isSystemInDarkTheme()) DarkEz else LightEz
+    CompositionLocalProvider(LocalEz provides ez) {
+        MaterialTheme(colorScheme = scheme(ez), typography = AppTypography, content = content)
+    }
 }

@@ -1,6 +1,14 @@
 package com.eazaz.smartnotes
 
+import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
+import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.mutableIntStateOf
+import com.eazaz.smartnotes.data.PdfStore
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
@@ -16,6 +24,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -25,6 +34,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.eazaz.smartnotes.ui.CloseReason
 import com.eazaz.smartnotes.ui.EditorScreen
+import com.eazaz.smartnotes.data.Drawing
+import com.eazaz.smartnotes.ui.DrawingScreen
+import com.eazaz.smartnotes.ui.HelpScreen
 import com.eazaz.smartnotes.ui.HomeScreen
 import com.eazaz.smartnotes.ui.SettingsScreen
 import com.eazaz.smartnotes.ui.theme.SmartNotesTheme
@@ -54,10 +66,21 @@ private fun App(vm: NotesViewModel) {
     val loaded by vm.loaded.collectAsStateWithLifecycle()
     val settings by vm.settings.collectAsStateWithLifecycle()
     var showSettings by rememberSaveable { mutableStateOf(false) }
+    val context = LocalContext.current
+    val prefs = remember { context.getSharedPreferences("app", android.content.Context.MODE_PRIVATE) }
+    // The instructions open by themselves the first time the app is used.
+    var showHelp by rememberSaveable { mutableStateOf(!prefs.getBoolean("seen_help", false)) }
+    fun closeHelp() {
+        showHelp = false
+        prefs.edit().putBoolean("seen_help", true).apply()
+    }
     var openId by rememberSaveable { mutableStateOf<Long?>(null) }
+    val pdfStore = remember { PdfStore(context) }
+    var startAction by rememberSaveable { mutableStateOf<String?>(null) }
+    var drawingFor by rememberSaveable { mutableStateOf<Long?>(null) }
+    var drawingImageId by rememberSaveable { mutableStateOf<Long?>(null) }
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
-    val context = LocalContext.current
 
     fun message(text: String, undo: (() -> Unit)? = null) {
         scope.launch {
@@ -79,8 +102,26 @@ private fun App(vm: NotesViewModel) {
             if (openId != null && current == null) openId = null
         }
 
-        if (showSettings) {
+        if (showHelp) {
+            HelpScreen(onBack = { closeHelp() })
+        } else if (showSettings) {
             SettingsScreen(settings = settings, vm = vm, onBack = { showSettings = false })
+        } else if (drawingFor != null) {
+            val noteId = drawingFor!!
+            val oldImage = data.notes.firstOrNull { it.id == noteId }?.images?.firstOrNull { it.id == drawingImageId }
+            // the strokes (if any) and, for a mark-up, the photo underneath
+            val loaded by produceState<Triple<Boolean, Drawing?, android.graphics.Bitmap?>>(Triple(false, null, null), noteId, drawingImageId) {
+                val d = oldImage?.let { vm.startDrawing(it) }
+                val photo = d?.background?.let { vm.images.loadFull(it) }
+                value = Triple(true, d, photo)
+            }
+            if (loaded.first) {
+                DrawingScreen(initial = loaded.second, background = loaded.third) { d ->
+                    if (d != null) vm.saveDrawing(noteId, oldImage, d)
+                    drawingFor = null
+                    drawingImageId = null
+                }
+            }
         } else if (current != null) {
             EditorScreen(
                 note = current,
@@ -88,6 +129,12 @@ private fun App(vm: NotesViewModel) {
                 settings = settings,
                 vm = vm,
                 snackbar = snackbar,
+                startAction = startAction,
+                onStartActionDone = { startAction = null },
+                onOpenDrawing = { img ->
+                    drawingFor = current.id
+                    drawingImageId = img?.id
+                },
                 onClose = { reason ->
                     val id = current.id
                     openId = null
@@ -107,8 +154,18 @@ private fun App(vm: NotesViewModel) {
                 vm = vm,
                 snackbar = snackbar,
                 onOpen = { openId = it },
-                onCreate = { checklist, label -> openId = vm.createNote(checklist, label) },
+                onCreate = { kind, label ->
+                    val id = vm.createNote(kind == "list", label)
+                    openId = id
+                    when (kind) {
+                        "camera", "gallery" -> startAction = kind
+                        "draw" -> { drawingFor = id; drawingImageId = null }
+                    }
+                },
                 onOpenSettings = { showSettings = true },
+                onOpenHelp = { showHelp = true },
+                pdfStore = pdfStore,
+                onOpenPdf = { uri, name, folder -> PdfViewerActivity.open(context, uri, name, folder) },
             )
         }
     }

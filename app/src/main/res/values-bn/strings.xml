@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">স্মার্ট নোটস</string>
+    <string name="app_name">EZ স্মার্ট নোটস</string>
     <string name="search_hint">নোট খুঁজুন</string>
     <string name="notes">নোট</string>
     <string name="archive">আর্কাইভ</string>
@@ -82,4 +82,104 @@
     <string name="pick_numbers">যোগ করতে সংখ্যায় ট্যাপ করুন</string>
     <string name="remove_from_calc">%1$s বাদ দিন</string>
     <string name="add_back">%1$s আবার যোগ করুন</string>
+    <string name="my_notes">আমার নোট</string>
+    <string name="all">সব</string>
+    <string name="how_to_use">কীভাবে ব্যবহার করবেন</string>
+    <string name="done_equals">শেষ =</string>
+    <string name="note_tools">নোটের টুলস</string>
+    <string name="help_intro">স্বাভাবিকভাবে লিখুন। যেখানে উত্তর চান সেখানে = দিন।</string>
+    <string name="help1_title">একটি লাইনের হিসাব</string>
+    <string name="help1_body">লাইনের শেষে = দিন। শব্দগুলো বাদ যাবে, বাংলা সংখ্যাও চলবে।</string>
+    <string name="help2_title">তালিকার যোগফল</string>
+    <string name="help2_body">তালিকার নিচে total = লিখুন। প্রতিটি লাইনের শেষ সংখ্যা যোগ হবে। total লাইনে কার্সর রাখলে কোন সংখ্যাগুলো যোগ হয়েছে তা Excel-এর মতো রঙিন বক্সে দেখাবে।</string>
+    <string name="help3_title">বাজেটের বাকি</string>
+    <string name="help3_body">remaining = প্রথম সংখ্যা থেকে বাকিগুলো বাদ দেয়। total একবারই গোনা হয়।</string>
+    <string name="help4_title">শিরোনাম ও আলাদা তালিকা</string>
+    <string name="help4_body">শিরোনামের শেষে : দিন, তাহলে তার সংখ্যা গোনা হবে না। ফাঁকা লাইন দিলে নতুন তালিকা শুরু হয়।</string>
+    <string name="help5_title">কোনো সংখ্যা বাদ দিন</string>
+    <string name="help5_body">গোনা সংখ্যাগুলো রঙিন থাকে। একটিতে কার্সর রেখে বাদ দিন চাপুন। আবার যোগ করুন চাপলে ফিরে আসবে।</string>
+    <string name="help6_title">ম্যানুয়াল মোড</string>
+    <string name="help6_body">নোটের উপরের মোড বাটন থেকে Manual বেছে নিন। total = লিখে যে সংখ্যাগুলো চান সেগুলোতে ট্যাপ করুন (+ নিজে বসে যায়, অথবা − লিখুন), তারপর শেষ চাপুন।</string>
+    <string name="help7_title">শব্দ ও একক</string>
+    <string name="help7_body">= এর আগের শব্দ চিহ্ন ঠিক করে। মেনু › হিসাব থেকে নিজের শব্দ যোগ করুন। to দিয়ে একক বদলান।</string>
+    <string name="help8_title">চিহ্নের বাটন</string>
+    <string name="help8_body">লেখার সময় কিবোর্ডের উপরে অংকের চিহ্নের সারি থাকে। নোটের টুলস দেখতে ⋯ চাপুন।</string>
+    <string name="help_more_title">আরও যা আছে</string>
+    <string name="help_more_checklists">চেকলিস্ট</string>
+    <string name="help_more_checklists_d">টিক দেওয়া আইটেম নিচে চলে যায়।</string>
+    <string name="help_more_pin">পিন ও রং</string>
+    <string name="help_more_pin_d">জরুরি নোট উপরে রাখুন, রং দিয়ে আলাদা করুন।</string>
+    <string name="help_more_labels">লেবেল</string>
+    <string name="help_more_labels_d">নোটে লেবেল দিন, হোমের চিপ দিয়ে বাছাই করুন।</string>
+    <string name="help_more_trash">আর্কাইভ ও ট্র্যাশ</string>
+    <string name="help_more_trash_d">আর্কাইভ নোট লুকিয়ে রাখে; ট্র্যাশ ৭ দিন পর খালি হয়। সঙ্গে সঙ্গে আগের মতো করার সুযোগ থাকে।</string>
+    <string name="help_more_share">শেয়ার</string>
+    <string name="help_more_share_d">নোট ছবি, PDF বা লেখা হিসেবে পাঠান, রং ও সাজ ঠিক থাকে।</string>
+    <string name="help_more_backup">ব্যাকআপ</string>
+    <string name="help_more_backup_d">মেনু › নোট ব্যাকআপ নোট ও ছবি একটি .zip ফাইলে রাখে; ব্যাকআপ থেকে ফেরত দিয়ে ফিরিয়ে আনুন।</string>
+    <string name="help_more_language">ভাষা</string>
+    <string name="help_more_language_d">মেনু › ভাষা থেকে English বা বাংলা বেছে নিন।</string>
+    <string name="add_picture">ছবি যোগ</string>
+    <string name="take_photo">ছবি তুলুন</string>
+    <string name="choose_image">ছবি বাছুন</string>
+    <string name="drawing">আঁকা</string>
+    <string name="new_image_note">ছবিসহ নতুন নোট</string>
+    <string name="new_drawing">নতুন আঁকা</string>
+    <string name="grab_text">লেখা তুলুন</string>
+    <string name="edit_drawing">আঁকা এডিট</string>
+    <string name="text_added">%1$dটি লাইন যোগ হয়েছে</string>
+    <string name="no_text_found">এই ছবিতে কোনো লেখা পাওয়া যায়নি</string>
+    <string name="text_failed">এই ছবিটি পড়া যায়নি</string>
+    <string name="redo">আবার করুন</string>
+    <string name="grid_paper">গ্রিড কাগজ</string>
+    <string name="tool_pen">কলম</string>
+    <string name="tool_marker">মার্কার</string>
+    <string name="tool_highlighter">হাইলাইট</string>
+    <string name="tool_eraser">রাবার</string>
+    <string name="tool_line">লাইন</string>
+    <string name="tool_box">বক্স</string>
+    <string name="tool_circle">বৃত্ত</string>
+    <string name="tool_arrow">তীর</string>
+    <string name="help9_title">ছবি ও আঁকা</string>
+    <string name="help9_body">নোটে (বা হোমে) ছবির বাটন দিয়ে ছবি তুলুন, ছবি বাছুন বা আঁকুন। ছবিতে ট্যাপ করলে বড় করে দেখাবে; দুই আঙুলে বা দুবার ট্যাপে জুম করুন। দাগ দিন দিয়ে ছবিতে (যেমন বইয়ের পাতায়) হাইলাইট বা আঁকতে পারবেন — আসল ছবি নিচে থেকে যায়, তাই পরে দাগ বদলানো যায়। লেখা তুলুন ছাপা ইংরেজি লেখা ও সংখ্যা নোটে নিয়ে আসে। আঁকায় কলম, মার্কার, হাইলাইট, রাবার, লাইন, বক্স, বৃত্ত, তীর ও গ্রিড কাগজ আছে; আঁকার সময় দুই আঙুলে জুম করুন।</string>
+    <string name="mark_up">দাগ দিন</string>
+    <string name="fit_screen">পুরো স্ক্রিনে দেখুন</string>
+    <string name="pdfs">পিডিএফ</string>
+    <string name="recent">সাম্প্রতিক</string>
+    <string name="page_n">পৃষ্ঠা %1$d</string>
+    <string name="page_of">পৃষ্ঠা %1$d / %2$d</string>
+    <string name="your_folders">আপনার ফোল্ডার</string>
+    <string name="no_folders">একটি ফোল্ডার যোগ করুন, তার পিডিএফ এখানে দেখাবে।</string>
+    <string name="long_press_remove">সরাতে চেপে ধরুন</string>
+    <string name="add_folder">ফোল্ডার যোগ</string>
+    <string name="folder">ফোল্ডার</string>
+    <string name="no_pdfs_here">এই ফোল্ডারে কোনো পিডিএফ নেই</string>
+    <string name="remove_folder_q">অ্যাপ থেকে এই ফোল্ডার সরাবেন? ফাইলগুলো ফোনে থেকে যাবে।</string>
+    <string name="remove">সরান</string>
+    <string name="go_to_page">পৃষ্ঠায় যান</string>
+    <string name="save_as_copy">কপি হিসেবে সেভ</string>
+    <string name="annotate">দাগ দিন</string>
+    <string name="pdf_saved">পিডিএফে সেভ হয়েছে</string>
+    <string name="pdf_saved_copy">কপি সেভ হয়েছে</string>
+    <string name="pdf_save_failed">সেভ করা যায়নি: %1$s</string>
+    <string name="pdf_read_only">এই পিডিএফ এখানে বদলানো যাবে না, কপি কোথায় রাখবেন বাছুন</string>
+    <string name="pdf_open_failed">এই পিডিএফ খোলা যায়নি</string>
+    <string name="tool_text">লেখা</string>
+    <string name="tool_select">বাছাই</string>
+    <string name="edit">এডিট</string>
+    <string name="duplicate">কপি</string>
+    <string name="type_here">এখানে লিখুন</string>
+    <string name="help10_title">লেখা, সরানো ও বড়-ছোট</string>
+    <string name="help10_body">আঁকা, ছবিতে দাগ ও পিডিএফে: লেখা টুল দিয়ে যেখানে ট্যাপ করবেন সেখানে লেখা বসবে (S, M, L ও বোল্ড)। বাছাই টুল দিয়ে কোনো আকার, লাইন বা লেখা বাছুন: টেনে সরান, নীল কোণ টেনে বড়-ছোট করুন, রঙে ট্যাপ করে রং বদলান, বা কপি ও মুছুন ব্যবহার করুন।</string>
+    <string name="help11_title">পিডিএফ</string>
+    <string name="help11_body">হোমে পিডিএফ ট্যাবে গিয়ে ফোল্ডার যোগ চেপে একবার ফোল্ডার বাছুন, তারপর যেকোনো পিডিএফ খুলুন। মসৃণভাবে স্ক্রল করুন, দুই আঙুলে জুম করুন, আর লেখা চেপে ধরে বেছে কপি করুন। 🔍 দিয়ে পিডিএফে খুঁজুন। নিচের পেন্সিল বাটন চেপে যেকোনো পৃষ্ঠায় কলম, হাইলাইটার (লেখা ধরে চলে), রাবার ও আগের মতো দিয়ে দাগ দিন। ✓ চাপলে দাগ একই পিডিএফে সেভ হয়। অন্য অ্যাপ থেকে খোলা পিডিএফ কপি হিসেবে সেভ হয়।</string>
+    <string name="page_text">এই পৃষ্ঠার লেখা</string>
+    <string name="copy_all">সব কপি</string>
+    <string name="copied">কপি হয়েছে</string>
+    <string name="no_text_on_page">এই পৃষ্ঠায় কোনো লেখা পাওয়া যায়নি</string>
+    <string name="select_hint">লেখার অংশ বাছতে চেপে ধরুন</string>
+    <string name="save">সেভ</string>
+    <string name="discard">বাদ দিন</string>
+    <string name="save_changes_q">এই পিডিএফে আপনার দাগগুলো সেভ করবেন?</string>
+    <string name="nothing_to_save">সেভ করার মতো নতুন দাগ নেই</string>
 </resources>

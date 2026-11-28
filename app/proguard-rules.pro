@@ -1,1 +1,1 @@
-# No reflection-based libraries are used; defaults are enough.
+# Jetpack PDF and ML Kit ship their own rules.

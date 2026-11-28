@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Smart Notes</string>
+    <string name="app_name">EZ Smart Notes</string>
     <string name="search_hint">Search your notes</string>
     <string name="notes">Notes</string>
     <string name="archive">Archive</string>
@@ -82,4 +82,104 @@
     <string name="pick_numbers">Tap numbers to add</string>
     <string name="remove_from_calc">Leave %1$s out</string>
     <string name="add_back">Add %1$s back</string>
+    <string name="my_notes">My notes</string>
+    <string name="all">All</string>
+    <string name="how_to_use">How to use</string>
+    <string name="done_equals">Done =</string>
+    <string name="note_tools">Note tools</string>
+    <string name="help_intro">Write like normal. Put = where you want an answer.</string>
+    <string name="help1_title">Calculate a line</string>
+    <string name="help1_body">End a line with =. Words are skipped, Bangla digits work too.</string>
+    <string name="help2_title">Add up a list</string>
+    <string name="help2_body">Under a list, type total =. Each line gives its last number. Put the cursor on the total line to see which numbers it used, boxed in colour like Excel.</string>
+    <string name="help3_title">What\'s left of a budget</string>
+    <string name="help3_body">remaining = takes the first number and subtracts the rest. A total counts once, not its items again.</string>
+    <string name="help4_title">Headings and separate lists</string>
+    <string name="help4_body">End a heading with : so its number is not counted. An empty line starts a new list.</string>
+    <string name="help5_title">Leave a number out</string>
+    <string name="help5_body">Counted numbers are coloured. Put the cursor on one and tap Leave out. Tap Add back to undo.</string>
+    <string name="help6_title">Manual mode</string>
+    <string name="help6_body">Switch the mode button at the top of a note to Manual. Type total =, tap the numbers you want (+ goes in by itself, or type −), then tap Done.</string>
+    <string name="help7_title">Words and units</string>
+    <string name="help7_body">The word before = decides the sign. Add your own words in Menu › Calculation. Convert units with to.</string>
+    <string name="help8_title">Symbol keys</string>
+    <string name="help8_body">While typing, a row of maths keys sits above the keyboard. Tap ⋯ to see the note tools again.</string>
+    <string name="help_more_title">Everything else</string>
+    <string name="help_more_checklists">Checklists</string>
+    <string name="help_more_checklists_d">Ticked items move to the bottom.</string>
+    <string name="help_more_pin">Pin and colour</string>
+    <string name="help_more_pin_d">Keep important notes on top and colour-code them.</string>
+    <string name="help_more_labels">Labels</string>
+    <string name="help_more_labels_d">Tag notes, then filter with the chips on Home.</string>
+    <string name="help_more_trash">Archive and Trash</string>
+    <string name="help_more_trash_d">Archive hides a note; Trash empties itself after 7 days. Undo appears right after.</string>
+    <string name="help_more_share">Share</string>
+    <string name="help_more_share_d">Send a note as an image, PDF or text, colours and layout kept.</string>
+    <string name="help_more_backup">Backup</string>
+    <string name="help_more_backup_d">Menu › Back up notes saves notes and pictures to one .zip file; Restore brings it back.</string>
+    <string name="help_more_language">Language</string>
+    <string name="help_more_language_d">Menu › Language switches between English and বাংলা.</string>
+    <string name="add_picture">Add picture</string>
+    <string name="take_photo">Take photo</string>
+    <string name="choose_image">Choose image</string>
+    <string name="drawing">Drawing</string>
+    <string name="new_image_note">New note with picture</string>
+    <string name="new_drawing">New drawing</string>
+    <string name="grab_text">Grab text</string>
+    <string name="edit_drawing">Edit drawing</string>
+    <string name="text_added">Added %1$d lines of text</string>
+    <string name="no_text_found">No text found in this picture</string>
+    <string name="text_failed">Could not read this picture</string>
+    <string name="redo">Redo</string>
+    <string name="grid_paper">Grid paper</string>
+    <string name="tool_pen">Pen</string>
+    <string name="tool_marker">Marker</string>
+    <string name="tool_highlighter">Highlight</string>
+    <string name="tool_eraser">Eraser</string>
+    <string name="tool_line">Line</string>
+    <string name="tool_box">Box</string>
+    <string name="tool_circle">Circle</string>
+    <string name="tool_arrow">Arrow</string>
+    <string name="help9_title">Pictures and drawings</string>
+    <string name="help9_body">Use the picture button in a note (or on Home) to take a photo, choose images or draw. Tap a picture to view it full screen; pinch or double-tap to zoom. Mark up lets you highlight or draw on a photo (like a book page) — the original stays underneath, so you can change the marks later. Grab text copies printed English text and numbers into the note. Drawings have pen, marker, highlighter, eraser, line, box, circle, arrow and grid paper; use two fingers to zoom while drawing.</string>
+    <string name="mark_up">Mark up</string>
+    <string name="fit_screen">Fit to screen</string>
+    <string name="pdfs">PDFs</string>
+    <string name="recent">Recent</string>
+    <string name="page_n">page %1$d</string>
+    <string name="page_of">Page %1$d of %2$d</string>
+    <string name="your_folders">Your folders</string>
+    <string name="no_folders">Add a folder to see its PDFs here.</string>
+    <string name="long_press_remove">Hold to remove</string>
+    <string name="add_folder">Add folder</string>
+    <string name="folder">Folder</string>
+    <string name="no_pdfs_here">No PDFs in this folder</string>
+    <string name="remove_folder_q">Remove this folder from the app? Your files stay on the phone.</string>
+    <string name="remove">Remove</string>
+    <string name="go_to_page">Go to page</string>
+    <string name="save_as_copy">Save as copy</string>
+    <string name="annotate">Annotate</string>
+    <string name="pdf_saved">Saved in the PDF</string>
+    <string name="pdf_saved_copy">Copy saved</string>
+    <string name="pdf_save_failed">Could not save: %1$s</string>
+    <string name="pdf_read_only">This PDF can\'t be changed here, choose where to save a copy</string>
+    <string name="pdf_open_failed">Could not open this PDF</string>
+    <string name="tool_text">Text</string>
+    <string name="tool_select">Select</string>
+    <string name="edit">Edit</string>
+    <string name="duplicate">Duplicate</string>
+    <string name="type_here">Type here</string>
+    <string name="help10_title">Text, move and resize</string>
+    <string name="help10_body">In drawing, mark-up and PDFs: the Text tool puts a text box where you tap (choose S, M, L and bold). The Select tool picks a shape, line or text: drag to move it, pull the blue corner to resize, tap a colour to recolour, or use Duplicate and Delete.</string>
+    <string name="help11_title">PDFs</string>
+    <string name="help11_body">Open the PDFs tab on Home and tap Add folder to choose a folder once, then open any PDF. Scroll smoothly, pinch to zoom, and press and hold on text to select and copy it. 🔍 searches the PDF. Tap the pencil button at the bottom to mark up any page with the pen, highlighter (it can follow the text), eraser and undo. ✓ saves the marks into the same PDF. PDFs opened from other apps are saved as a copy.</string>
+    <string name="page_text">Text on this page</string>
+    <string name="copy_all">Copy all</string>
+    <string name="copied">Copied</string>
+    <string name="no_text_on_page">No text found on this page</string>
+    <string name="select_hint">Press and hold to select part of the text</string>
+    <string name="save">Save</string>
+    <string name="discard">Discard</string>
+    <string name="save_changes_q">Save your marks in this PDF?</string>
+    <string name="nothing_to_save">No new marks to save</string>
 </resources>
