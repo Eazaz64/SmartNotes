@@ -172,7 +172,7 @@
     <string name="help10_title">Text, move and resize</string>
     <string name="help10_body">In drawing, mark-up and PDFs: the Text tool puts a text box where you tap (choose S, M, L and bold). The Select tool picks a shape, line or text: drag to move it, pull the blue corner to resize, tap a colour to recolour, or use Duplicate and Delete.</string>
     <string name="help11_title">PDFs</string>
-    <string name="help11_body">Open the PDFs tab on Home and tap Add folder to choose a folder once, then open any PDF. Scroll smoothly, pinch to zoom, and press and hold on text to select and copy it. 🔍 searches the PDF. Tap the pencil button at the bottom to mark up any page with the pen, highlighter (it can follow the text), eraser and undo. ✓ saves the marks into the same PDF. PDFs opened from other apps are saved as a copy.</string>
+    <string name="help11_body">Open the PDFs tab on Home and tap Add folder to choose a folder once, then open any PDF. Scroll smoothly, pinch or double-tap to zoom, and drag the bar on the right to jump through long PDFs. Press and hold on text to select it, drag the blue handles, then Copy or Highlight. 🔍 finds words in the PDF. Tap the pencil button to mark up any page with the pen, highlighter and eraser (two fingers move the page), with undo and redo. ✓ saves the marks into the same PDF. PDFs opened from other apps are saved as a copy.</string>
     <string name="page_text">Text on this page</string>
     <string name="copy_all">Copy all</string>
     <string name="copied">Copied</string>
@@ -185,7 +185,14 @@
     <string name="crash_title">The app closed unexpectedly</string>
     <string name="crash_body">Please copy these details and send them so the problem can be fixed.</string>
     <string name="pdf_plain_mode">Annotation is off on this phone, opening the simple viewer</string>
-    <string name="pdf_plain_info">PDF annotation crashed on this phone, so PDFs open in the simple viewer (scroll, zoom, select text, search).</string>
-    <string name="pdf_try_annotate">Try annotation again</string>
-    <string name="pdf_annotate_on">Annotation is on again</string>
+    <string name="pdf_plain_info">Google\'s PDF viewer did not work on this phone, so PDFs open in the built-in reader.</string>
+    <string name="pdf_try_annotate">Try Google\'s viewer again</string>
+    <string name="pdf_annotate_on">Google\'s viewer will be tried next time</string>
+    <string name="pdf_annotate">Mark up</string>
+    <string name="pdf_page_of">Page %1$d of %2$d</string>
+    <string name="pdf_search">Find in PDF</string>
+    <string name="pdf_searching">Searching…</string>
+    <string name="pdf_not_found">Not found</string>
+    <string name="pdf_copy">Copy</string>
+    <string name="pdf_two_fingers">Use two fingers to move or zoom the page while marking</string>
 </resources>

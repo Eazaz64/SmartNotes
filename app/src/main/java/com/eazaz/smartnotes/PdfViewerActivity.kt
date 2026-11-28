@@ -57,7 +57,8 @@ import kotlinx.coroutines.withContext
 import java.io.File
 
 /**
- * PDF reader and annotator, built on Google's Jetpack PDF viewer:
+ * PDF reader and annotator on phones that support Google's Jetpack PDF viewer
+ * (others are sent to [PdfReaderActivity], the built-in reader):
  * smooth continuous scrolling, pinch zoom, text selection & copy, search,
  * and pen / highlighter / eraser / undo on any page (the ✎ button at the bottom).
  * ✓ saves the marks into the same PDF (or a copy when Android doesn't allow changing it).
@@ -83,8 +84,7 @@ class PdfViewerActivity : AppCompatActivity() {
     private val fragment: EzPdfFragment?
         get() = viewer as? EzPdfFragment
 
-    /** False when the annotation viewer crashed on this phone before. */
-    private val canAnnotate by lazy { !CrashLog.pdfEditorCrashed(this) }
+    private val canAnnotate = true
 
     /** For PDFs we may not change: the user picks where to save a copy. */
     private val saveCopy = registerForActivityResult(ActivityResultContracts.CreateDocument("application/pdf")) { target ->
@@ -103,12 +103,18 @@ class PdfViewerActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         CrashLog.install(this)
-        enableEdgeToEdge()
         val data = intent.data
         if (data == null) { finish(); return }
         uri = data
         name = intent.getStringExtra(EXTRA_NAME) ?: DocumentFile.fromSingleUri(this, uri)?.name ?: "PDF"
         folder = intent.getStringExtra(EXTRA_FOLDER) ?: ""
+        if (!CrashLog.useGoogleViewer(this)) {
+            // Google's viewer can't run on this phone: use the built-in reader
+            startActivity(PdfReaderActivity.launchIntent(this, uri, name, folder))
+            finish()
+            return
+        }
+        enableEdgeToEdge()
         store.touch(uri, name, 0, folder)
 
         // ---------- layout: our top bar + the PDF viewer
@@ -126,9 +132,9 @@ class PdfViewerActivity : AppCompatActivity() {
         }
 
         if (savedInstanceState == null) {
-            val f: PdfViewerFragment = if (canAnnotate) EzPdfFragment() else EzPlainPdfFragment()
-            if (canAnnotate) CrashLog.setInPdfEditor(this, true)
-            else toast(R.string.pdf_plain_mode)
+            val f = EzPdfFragment()
+            CrashLog.setInPdfEditor(this, true)
+            CrashLog.setOpening(this, true)
             supportFragmentManager.beginTransaction().replace(CONTAINER_ID, f).commitNow()
             f.documentUri = uri
         }
@@ -192,12 +198,17 @@ class PdfViewerActivity : AppCompatActivity() {
     override fun onStop() {
         super.onStop()
         // left the viewer normally: a later crash elsewhere is not the annotation viewer's fault
-        if (isFinishing) CrashLog.setInPdfEditor(this, false)
+        if (isFinishing) { CrashLog.setInPdfEditor(this, false); CrashLog.setOpening(this, false) }
     }
 
     override fun onResume() {
         super.onResume()
         if (canAnnotate) CrashLog.setInPdfEditor(this, true)
+        // still running a few seconds after opening: Google's viewer works on this phone
+        lifecycleScope.launch {
+            kotlinx.coroutines.delay(4000)
+            CrashLog.setOpening(this@PdfViewerActivity, false)
+        }
     }
 
     override fun onPause() {
@@ -293,7 +304,12 @@ class PdfViewerActivity : AppCompatActivity() {
         private const val EXTRA_NAME = "name"
         private const val EXTRA_FOLDER = "folder"
 
+        /** Opens a PDF in Google's viewer where it works, otherwise in the built-in reader. */
         fun open(context: Context, uri: Uri, name: String, folder: String) {
+            if (!CrashLog.useGoogleViewer(context)) {
+                context.startActivity(PdfReaderActivity.launchIntent(context, uri, name, folder))
+                return
+            }
             context.startActivity(
                 Intent(context, PdfViewerActivity::class.java)
                     .setData(uri)
@@ -318,14 +334,9 @@ class EzPdfFragment : EditablePdfViewerFragment() {
 
     override fun onLoadDocumentError(error: Throwable) {
         super.onLoadDocumentError(error)
-        context?.let { Toast.makeText(it, it.getString(R.string.pdf_open_failed), Toast.LENGTH_LONG).show() }
-    }
-}
-
-/** Google's plain PDF viewer (scrolling, zoom, text selection, search; no annotation). */
-class EzPlainPdfFragment : PdfViewerFragment() {
-    override fun onLoadDocumentError(error: Throwable) {
-        super.onLoadDocumentError(error)
-        context?.let { Toast.makeText(it, it.getString(R.string.pdf_open_failed), Toast.LENGTH_LONG).show() }
+        context?.let {
+            CrashLog.setOpening(it, false)
+            Toast.makeText(it, it.getString(R.string.pdf_open_failed), Toast.LENGTH_LONG).show()
+        }
     }
 }

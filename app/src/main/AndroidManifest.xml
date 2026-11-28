@@ -34,6 +34,13 @@
             </intent-filter>
         </activity>
 
+        <!-- Built-in PDF reader for phones where Google's viewer can't run -->
+        <activity
+            android:name=".PdfReaderActivity"
+            android:exported="false"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
+            android:windowSoftInputMode="adjustResize" />
+
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"

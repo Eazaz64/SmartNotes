@@ -18,6 +18,7 @@ object CrashLog {
     private const val PREFS = "crash"
     private const val KEY_PDF_EDIT_CRASHED = "pdf_edit_crashed"
     private const val KEY_IN_PDF = "in_pdf_editor"
+    private const val KEY_OPENING = "pdf_opening"
 
     fun install(context: Context) {
         val app = context.applicationContext
@@ -58,12 +59,26 @@ object CrashLog {
         File(context.filesDir, FILE).delete()
     }
 
-    /** True if the annotation viewer crashed before: use the plain viewer. */
-    fun pdfEditorCrashed(context: Context): Boolean =
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_PDF_EDIT_CRASHED, false)
+    /** True if Google's PDF viewer crashed or never finished opening before: use the built-in reader. */
+    fun pdfEditorCrashed(context: Context): Boolean {
+        val p = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        return p.getBoolean(KEY_PDF_EDIT_CRASHED, false) || p.getBoolean(KEY_OPENING, false)
+    }
 
     fun resetPdfEditor(context: Context) {
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(KEY_PDF_EDIT_CRASHED, false).apply()
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+            .putBoolean(KEY_PDF_EDIT_CRASHED, false).putBoolean(KEY_OPENING, false).apply()
+    }
+
+    /** Google's viewer needs Android 12+ with Google Play system updates (SDK extension 13). */
+    fun googleViewerSupported(): Boolean = sdkExtension() >= 13
+
+    /** Use Google's viewer only where it can run and has not failed before. */
+    fun useGoogleViewer(context: Context): Boolean = googleViewerSupported() && !pdfEditorCrashed(context)
+
+    /** Set while Google's viewer is opening a file; if the app dies before it finishes, the built-in reader is used next time. */
+    fun setOpening(context: Context, value: Boolean) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(KEY_OPENING, value).commit()
     }
 
     /** Marks that the annotation viewer is on screen (so a crash there can be recognised). */

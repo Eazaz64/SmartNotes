@@ -166,7 +166,7 @@ fun PdfsTab(store: PdfStore, header: @Composable () -> Unit, onOpen: (uri: Uri, 
                     }
                 }
             }
-            if (com.eazaz.smartnotes.CrashLog.pdfEditorCrashed(context)) item {
+            if (com.eazaz.smartnotes.CrashLog.googleViewerSupported() && com.eazaz.smartnotes.CrashLog.pdfEditorCrashed(context)) item {
                 var reset by remember { mutableStateOf(false) }
                 Column(Modifier.fillMaxWidth().padding(top = 18.dp).background(ez.surface, RoundedCornerShape(18.dp)).padding(16.dp)) {
                     Text(stringResource(R.string.pdf_plain_info), fontSize = 13.sp, color = ez.muted)
