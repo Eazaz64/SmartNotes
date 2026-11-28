@@ -180,7 +180,7 @@ class PdfReaderActivity : AppCompatActivity() {
                     selection != null -> view.clearSelection()
                     searching -> closeSearch()
                     view.hasChanges -> askSave = true
-                    annotating -> setAnnotating(false)
+                    annotating -> switchAnnotating(false)
                     else -> finish()
                 }
             }
@@ -219,7 +219,7 @@ class PdfReaderActivity : AppCompatActivity() {
                 selection?.let { SelectionBar(it, Modifier.align(Alignment.TopCenter).padding(top = 10.dp)) }
                 if (!annotating) {
                     Surface(
-                        onClick = { setAnnotating(true) },
+                        onClick = { switchAnnotating(true) },
                         shape = CircleShape,
                         color = ez.ink,
                         contentColor = ez.onInk,
@@ -345,7 +345,7 @@ class PdfReaderActivity : AppCompatActivity() {
                     Icon(Icons.AutoMirrored.Filled.Redo, stringResource(R.string.redo), tint = if (view.canRedo) ez.ink else ez.line)
                 }
                 Spacer(Modifier.width(12.dp))
-                TextButton(onClick = { setAnnotating(false) }) { Text(stringResource(R.string.done), color = ez.ink, fontWeight = FontWeight.Bold) }
+                TextButton(onClick = { switchAnnotating(false) }) { Text(stringResource(R.string.done), color = ez.ink, fontWeight = FontWeight.Bold) }
             }
             if (tool != PdfTool.ERASER) {
                 Row(
@@ -399,7 +399,7 @@ class PdfReaderActivity : AppCompatActivity() {
 
     // ------------------------------------------------------------------ actions
 
-    private fun setAnnotating(on: Boolean) {
+    private fun switchAnnotating(on: Boolean) {
         annotating = on
         if (on) view.clearSelection()
         applyTool()
