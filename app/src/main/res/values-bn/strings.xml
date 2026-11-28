@@ -182,4 +182,10 @@
     <string name="discard">বাদ দিন</string>
     <string name="save_changes_q">এই পিডিএফে আপনার দাগগুলো সেভ করবেন?</string>
     <string name="nothing_to_save">সেভ করার মতো নতুন দাগ নেই</string>
+    <string name="crash_title">অ্যাপটি হঠাৎ বন্ধ হয়ে গিয়েছিল</string>
+    <string name="crash_body">সমস্যাটি ঠিক করতে এই তথ্য কপি করে পাঠান।</string>
+    <string name="pdf_plain_mode">এই ফোনে দাগ দেওয়া বন্ধ, সাধারণ ভিউয়ারে খুলছে</string>
+    <string name="pdf_plain_info">এই ফোনে পিডিএফে দাগ দিতে গিয়ে অ্যাপ বন্ধ হয়েছিল, তাই পিডিএফ সাধারণ ভিউয়ারে খুলছে (স্ক্রল, জুম, লেখা বাছাই, খোঁজা)।</string>
+    <string name="pdf_try_annotate">আবার দাগ দেওয়া চালু করুন</string>
+    <string name="pdf_annotate_on">দাগ দেওয়া আবার চালু হয়েছে</string>
 </resources>

@@ -25,6 +25,7 @@
         <activity
             android:name=".PdfViewerActivity"
             android:exported="true"
+            android:theme="@style/Theme.SmartNotes.Pdf"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />

@@ -59,6 +59,7 @@ dependencies {
     // Google's PDF viewer: smooth scrolling, zoom, text selection, search, pen/highlighter annotations
     implementation("androidx.pdf:pdf-viewer-fragment:1.0.0-beta01")
     implementation("androidx.pdf:pdf-ink:1.0.0-beta01")
+    implementation("com.google.android.material:material:1.12.0")
     // Offline text recognition for "Grab text" (bundled model, no download needed)
     implementation("com.google.mlkit:text-recognition:16.0.1")
     debugImplementation("androidx.compose.ui:ui-tooling")

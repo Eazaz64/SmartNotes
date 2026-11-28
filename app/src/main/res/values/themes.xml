@@ -3,4 +3,8 @@
     <style name="Theme.SmartNotes" parent="Theme.AppCompat.DayNight.NoActionBar">
         <item name="android:windowBackground">@color/window_bg</item>
     </style>
+    <!-- PDF screen: Google's viewer uses Material buttons, which need a Material theme -->
+    <style name="Theme.SmartNotes.Pdf" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="android:windowBackground">@color/window_bg</item>
+    </style>
 </resources>

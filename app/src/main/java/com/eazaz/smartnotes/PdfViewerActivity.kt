@@ -47,6 +47,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.pdf.ExperimentalPdfApi
 import androidx.pdf.PdfWriteHandle
 import androidx.pdf.ink.EditablePdfViewerFragment
+import androidx.pdf.viewer.fragment.PdfViewerFragment
 import com.eazaz.smartnotes.data.PdfStore
 import com.eazaz.smartnotes.ui.theme.Ez
 import com.eazaz.smartnotes.ui.theme.SmartNotesTheme
@@ -74,8 +75,16 @@ class PdfViewerActivity : AppCompatActivity() {
     private var afterSave: (() -> Unit)? = null
     private var pendingFile: File? = null
 
+    /** The viewer on screen (annotating or plain). */
+    private val viewer: PdfViewerFragment?
+        get() = supportFragmentManager.findFragmentById(CONTAINER_ID) as? PdfViewerFragment
+
+    /** The annotating viewer, or null when the plain one is used. */
     private val fragment: EzPdfFragment?
-        get() = supportFragmentManager.findFragmentById(CONTAINER_ID) as? EzPdfFragment
+        get() = viewer as? EzPdfFragment
+
+    /** False when the annotation viewer crashed on this phone before. */
+    private val canAnnotate by lazy { !CrashLog.pdfEditorCrashed(this) }
 
     /** For PDFs we may not change: the user picks where to save a copy. */
     private val saveCopy = registerForActivityResult(ActivityResultContracts.CreateDocument("application/pdf")) { target ->
@@ -93,6 +102,7 @@ class PdfViewerActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        CrashLog.install(this)
         enableEdgeToEdge()
         val data = intent.data
         if (data == null) { finish(); return }
@@ -116,19 +126,22 @@ class PdfViewerActivity : AppCompatActivity() {
         }
 
         if (savedInstanceState == null) {
-            val f = EzPdfFragment()
+            val f: PdfViewerFragment = if (canAnnotate) EzPdfFragment() else EzPlainPdfFragment()
+            if (canAnnotate) CrashLog.setInPdfEditor(this, true)
+            else toast(R.string.pdf_plain_mode)
             supportFragmentManager.beginTransaction().replace(CONTAINER_ID, f).commitNow()
             f.documentUri = uri
         }
 
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
+                val v = viewer
                 val f = fragment
                 when {
-                    f == null -> finish()
-                    f.isTextSearchActive -> f.isTextSearchActive = false
-                    f.hasUnsavedChanges -> askSave = true
-                    f.isEditModeEnabled -> f.isEditModeEnabled = false
+                    v == null -> finish()
+                    v.isTextSearchActive -> v.isTextSearchActive = false
+                    f != null && f.hasUnsavedChanges -> askSave = true
+                    f != null && f.isEditModeEnabled -> f.isEditModeEnabled = false
                     else -> finish()
                 }
             }
@@ -147,13 +160,13 @@ class PdfViewerActivity : AppCompatActivity() {
                     Text(name, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = ez.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     if (folder.isNotBlank()) Text(folder, fontSize = 12.sp, color = ez.muted, maxLines = 1)
                 }
-                IconButton(onClick = { fragment?.let { it.isTextSearchActive = !it.isTextSearchActive } }) {
+                IconButton(onClick = { viewer?.let { it.isTextSearchActive = !it.isTextSearchActive } }) {
                     Icon(Icons.Outlined.Search, stringResource(R.string.search_hint), tint = ez.ink)
                 }
                 IconButton(onClick = { share() }) { Icon(Icons.Outlined.Share, stringResource(R.string.share), tint = ez.ink) }
                 if (saving) {
                     CircularProgressIndicator(color = ez.ink, strokeWidth = 2.dp, modifier = Modifier.padding(12.dp).padding(2.dp))
-                } else {
+                } else if (canAnnotate) {
                     IconButton(onClick = { save { } }) { Icon(Icons.Filled.Check, stringResource(R.string.save), tint = ez.ink) }
                 }
             }
@@ -174,6 +187,22 @@ class PdfViewerActivity : AppCompatActivity() {
                 },
             )
         }
+    }
+
+    override fun onStop() {
+        super.onStop()
+        // left the viewer normally: a later crash elsewhere is not the annotation viewer's fault
+        if (isFinishing) CrashLog.setInPdfEditor(this, false)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (canAnnotate) CrashLog.setInPdfEditor(this, true)
+    }
+
+    override fun onPause() {
+        super.onPause()
+        CrashLog.setInPdfEditor(this, false)
     }
 
     private fun share() {
@@ -287,6 +316,14 @@ class EzPdfFragment : EditablePdfViewerFragment() {
         (activity as? PdfViewerActivity)?.onApplyFailed(error)
     }
 
+    override fun onLoadDocumentError(error: Throwable) {
+        super.onLoadDocumentError(error)
+        context?.let { Toast.makeText(it, it.getString(R.string.pdf_open_failed), Toast.LENGTH_LONG).show() }
+    }
+}
+
+/** Google's plain PDF viewer (scrolling, zoom, text selection, search; no annotation). */
+class EzPlainPdfFragment : PdfViewerFragment() {
     override fun onLoadDocumentError(error: Throwable) {
         super.onLoadDocumentError(error)
         context?.let { Toast.makeText(it, it.getString(R.string.pdf_open_failed), Toast.LENGTH_LONG).show() }

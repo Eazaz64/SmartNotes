@@ -166,6 +166,15 @@ fun PdfsTab(store: PdfStore, header: @Composable () -> Unit, onOpen: (uri: Uri, 
                     }
                 }
             }
+            if (com.eazaz.smartnotes.CrashLog.pdfEditorCrashed(context)) item {
+                var reset by remember { mutableStateOf(false) }
+                Column(Modifier.fillMaxWidth().padding(top = 18.dp).background(ez.surface, RoundedCornerShape(18.dp)).padding(16.dp)) {
+                    Text(stringResource(R.string.pdf_plain_info), fontSize = 13.sp, color = ez.muted)
+                    TextButton(onClick = { com.eazaz.smartnotes.CrashLog.resetPdfEditor(context); reset = true }, enabled = !reset) {
+                        Text(stringResource(if (reset) R.string.pdf_annotate_on else R.string.pdf_try_annotate), color = ez.ink)
+                    }
+                }
+            }
             item {
                 Box(Modifier.fillMaxWidth().padding(top = 24.dp), contentAlignment = Alignment.Center) {
                     Surface(

@@ -182,4 +182,10 @@
     <string name="discard">Discard</string>
     <string name="save_changes_q">Save your marks in this PDF?</string>
     <string name="nothing_to_save">No new marks to save</string>
+    <string name="crash_title">The app closed unexpectedly</string>
+    <string name="crash_body">Please copy these details and send them so the problem can be fixed.</string>
+    <string name="pdf_plain_mode">Annotation is off on this phone, opening the simple viewer</string>
+    <string name="pdf_plain_info">PDF annotation crashed on this phone, so PDFs open in the simple viewer (scroll, zoom, select text, search).</string>
+    <string name="pdf_try_annotate">Try annotation again</string>
+    <string name="pdf_annotate_on">Annotation is on again</string>
 </resources>

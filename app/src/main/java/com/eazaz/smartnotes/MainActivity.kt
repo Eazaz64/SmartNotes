@@ -30,6 +30,11 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.eazaz.smartnotes.ui.CloseReason
@@ -48,6 +53,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        CrashLog.install(this)
         enableEdgeToEdge()
         setContent {
             SmartNotesTheme { App(vm) }
@@ -76,6 +82,42 @@ private fun App(vm: NotesViewModel) {
     }
     var openId by rememberSaveable { mutableStateOf<Long?>(null) }
     val pdfStore = remember { PdfStore(context) }
+    // details of a crash from last time, shown once so they can be copied and sent
+    var crash by remember { mutableStateOf(CrashLog.pending(context)) }
+    crash?.let { text ->
+        val clipboard = androidx.compose.ui.platform.LocalClipboardManager.current
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { CrashLog.clear(context); crash = null },
+            title = { androidx.compose.material3.Text(context.getString(R.string.crash_title)) },
+            text = {
+                androidx.compose.foundation.layout.Column(
+                    Modifier.heightIn(max = 420.dp).verticalScroll(androidx.compose.foundation.rememberScrollState()),
+                ) {
+                    androidx.compose.material3.Text(context.getString(R.string.crash_body))
+                    androidx.compose.foundation.text.selection.SelectionContainer {
+                        androidx.compose.material3.Text(
+                            text,
+                            fontSize = 11.sp,
+                            fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace,
+                            modifier = Modifier.padding(top = 10.dp),
+                        )
+                    }
+                }
+            },
+            confirmButton = {
+                androidx.compose.material3.TextButton(onClick = {
+                    clipboard.setText(androidx.compose.ui.text.AnnotatedString(text))
+                    android.widget.Toast.makeText(context, context.getString(R.string.copied), android.widget.Toast.LENGTH_SHORT).show()
+                    CrashLog.clear(context); crash = null
+                }) { androidx.compose.material3.Text(context.getString(R.string.copy_all)) }
+            },
+            dismissButton = {
+                androidx.compose.material3.TextButton(onClick = { CrashLog.clear(context); crash = null }) {
+                    androidx.compose.material3.Text(context.getString(R.string.done))
+                }
+            },
+        )
+    }
     var startAction by rememberSaveable { mutableStateOf<String?>(null) }
     var drawingFor by rememberSaveable { mutableStateOf<Long?>(null) }
     var drawingImageId by rememberSaveable { mutableStateOf<Long?>(null) }
